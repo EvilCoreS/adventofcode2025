@@ -1,0 +1,889 @@
+const ranges = new Map()
+const neighbors = new Map()
+
+function calcArea(A, B) {
+    const [x1, y1] = A;
+    const [x2, y2] = B;
+
+    const width = Math.abs(x1 - x2) + 1;
+    const height = Math.abs(y1 - y2) + 1;
+
+
+    return width * height;
+}
+
+// function getLastTile(start, direction, list) {
+//     const [x, y] = start;
+//
+//     let possibleTiles = list.filter(([x1, y1]) => y === y1 && x !== x1)
+//
+//     if (direction === 'B' || direction === 'T') {
+//         possibleTiles = list.filter(([x1, y1]) => x === x1 && y !== y1)
+//     }
+//
+//     const mapped = possibleTiles.map(([x1, y1]) => {
+//         if (direction === 'R' || direction === 'L') {
+//             return x1;
+//         }
+//
+//         return y1;
+//     })
+//
+//     const value = Math.min(...mapped);
+//
+//     return possibleTiles.find(([x1, y1]) => {
+//         if (direction === 'R' || direction === 'L') {
+//             return value === x1;
+//         }
+//
+//         return value === y1;
+//     });
+// }
+
+// function switchDirection(direction) {
+//     switch (direction) {
+//         case "R":
+//             return "B";
+//         case "B":
+//             return "L";
+//         case "L":
+//             return "T";
+//         case "T":
+//             return "R";
+//     }
+// }
+
+// function getEdges(list) {
+
+//
+
+//
+//     const edges = [topLeftTile, topTiles[topTiles.length - 1]];
+//     let direction = 'B'
+//
+//     let isMaxYReached = false
+//
+//     while (true) {
+//         const lastTile = getLastTile(edges[edges.length - 1], direction, list);
+//
+//         if (!isMaxYReached) {
+//             for (let i = edges[edges.length - 1][1]; i <= lastTile[1]; i++) {
+//                 ranges.set(i, [null, lastTile[0]])
+//             }
+//         } else {
+//             for (let i = edges[edges.length - 1][1]; i >= lastTile[1]; i--) {
+//                 const arr = ranges.get(i);
+//
+//                 if (arr[0] &&  arr[0] < lastTile[0]) {
+//                     continue;
+//                 }
+//
+//                 ranges.set(i, [lastTile[0], arr[1]])
+//             }
+//         }
+//
+//         if (lastTile[0] === edges[0][0] && lastTile[1] === edges[0][1]) {
+//             break;
+//         }
+//
+//         if (maxY === lastTile[1]) {
+//             isMaxYReached = true;
+//         }
+//
+//         edges.push(lastTile);
+//         direction = switchDirection(direction);
+//     }
+//
+//     return edges;
+// }
+
+// const [firstTale, secondTale] = tales;
+// if (connectedX) {
+//     let index = tempRanges.findIndex(([start, end]) => start === connectedX || end === connectedX);
+//
+//     if (tempRanges[index][0] === firstTale || tempRanges[index][1] === firstTale) {
+//         const connectedRangeIndex = tempRanges.findIndex(([start, end]) => start >= secondTale && end <= secondTale);
+//
+//         if (connectedRangeIndex >= 0) {
+//             const searchBy = tempRanges[index][0]
+//
+//             tempRanges[index] = [tempRanges[index][0], tempRanges[connectedRangeIndex][1]]
+//             tempRanges.splice(connectedRangeIndex, 1);
+//
+//             index = tempRanges.findIndex(([start]) => start === searchBy);
+//         }
+//
+//
+//         const applyIndex = tempRanges[index][0] === firstTale ? 0 : 1;
+//         if (applyIndex === 0) {
+//             ranges.set(y, structuredClone(tempRanges))
+//             tempRanges[index][applyIndex] = secondTale;
+//             continue;
+//         }
+//
+//         tempRanges[index][applyIndex] = secondTale;
+//     } else if (tempRanges[index][0] === secondTale || tempRanges[index][1] === secondTale) {
+//         const connectedRangeIndex = tempRanges.findIndex(([start, end]) => start >= firstTale && end <= firstTale);
+//
+//         if (connectedRangeIndex >= 0) {
+//             const searchBy = tempRanges[connectedRangeIndex][0]
+//
+//             tempRanges[index] = [tempRanges[connectedRangeIndex][0], tempRanges[index][1]]
+//             tempRanges.splice(connectedRangeIndex, 1);
+//
+//             index = tempRanges.findIndex(([start]) => start === searchBy);
+//         }
+//
+//         const applyIndex = tempRanges[index][0] === secondTale ? 0 : 1;
+//         if (applyIndex === 1) {
+//             ranges.set(y, structuredClone(tempRanges))
+//             tempRanges[index][applyIndex] = firstTale;
+//             continue;
+//         }
+//
+//         tempRanges[index][applyIndex] = firstTale;
+//     }
+// } else {
+//     const insideIndex = tempRanges.findIndex(([start, end]) => firstTale > start && secondTale < end);
+//
+//     if (insideIndex < 0) {
+//         tempRanges.push(tales)
+//     } else {
+//         // const toAdd = structuredClone([...tempRanges, [tempRanges[insideIndex][0], firstTale], [secondTale, tempRanges[insideIndex][1]]]) ;
+//         //
+//         // tempRanges.splice(insideIndex, 1)
+//         // ranges.set(y, toAdd)
+//         //
+//         // continue;
+//     }
+// }
+
+function fillNeighbors(list) {
+    for (const A of list) {
+        const [x1, y1] = A;
+        const str = `${A.join(',')}`;
+
+        const possibleX = []
+        const possibleY = []
+
+        for (const B of list) {
+            const [x2, y2] = B;
+
+            if (x1 === x2 && y1 !== y2) {
+                possibleX.push(B)
+            } else if (y1 === y2 && x1 !== x2) {
+                possibleY.push(B)
+            }
+        }
+
+        const closestX = possibleX.sort((a, b) => a[0] - b[0])[0];
+        const closestY = possibleY.sort((a, b) => a[1] - b[1])[0];
+
+        neighbors.set(str, [closestX, closestY]);
+    }
+}
+
+
+function fillRanges1() {
+    let currentRange = []
+
+    for (const [y, arrX] of ranges) {
+        const first = arrX[0];
+        const last = arrX[arrX.length - 1];
+
+        if (arrX.length === 2) {
+            if (currentRange.length === 0) {
+                currentRange = [first, last]
+            }
+            ranges.set(y, structuredClone(currentRange))
+            continue;
+        }
+
+        const tales = arrX.filter((x) => neighbors.has(`${x},${y}`))
+
+        if (tales.length === 0) {
+            ranges.set(y, structuredClone(currentRange))
+            continue;
+        }
+
+        const [firstTale, secondTale] = tales;
+
+        if (firstTale < currentRange[0]) {
+            currentRange[0] = firstTale;
+            ranges.set(y, structuredClone(currentRange))
+            continue
+        }
+
+        if (secondTale > currentRange[1]) {
+            currentRange[1] = secondTale;
+            ranges.set(y, structuredClone(currentRange))
+            continue
+        }
+
+        if (firstTale === currentRange[0] && secondTale < currentRange[1]) {
+            ranges.set(y, structuredClone(currentRange))
+            currentRange[0] = secondTale;
+            continue
+        }
+
+        if (secondTale === currentRange[1] && firstTale > currentRange[0]) {
+            ranges.set(y, structuredClone(currentRange))
+            currentRange[1] = firstTale;
+            continue
+        }
+        
+        ranges.set(y, structuredClone(currentRange))
+    }
+}
+
+function fillRanges(list) {
+    let minY = Infinity;
+    let maxY = -Infinity;
+
+    for (const [x, y] of list) {
+        if (y < minY) {
+            minY = y;
+        }
+
+        if (y > maxY) {
+            maxY = y;
+        }
+    }
+
+    const topTiles = list.filter(([x, y]) => y === minY);
+    const topLeftTile = topTiles.sort((a, b) => a[0] - b[0])[0];
+
+    let start = topLeftTile
+    let previous = neighbors.get(start.join(','))[0]
+    do {
+        const str = start.join(',')
+        const [neighbor1, neighbor2] = neighbors.get(str)
+
+        const nextNeighbor = neighbor1[0] === previous[0] && neighbor1[1] === previous[1] ? neighbor2 : neighbor1
+
+        const min = Math.min(start[1], nextNeighbor[1]);
+        const max = Math.max(start[1], nextNeighbor[1]);
+
+        for (let i = min; i <= max; i++) {
+            if (!ranges.has(i)) {
+                ranges.set(i, [Math.min(start[0], nextNeighbor[0]), Math.max(start[0], nextNeighbor[0])])
+                continue;
+            }
+
+            const range = ranges.get(i);
+            const sorted = [...new Set([...range, start[0], nextNeighbor[0]])].sort((a, b) => a - b)
+            ranges.set(i, sorted)
+        }
+
+        previous = structuredClone(start);
+        start = structuredClone(nextNeighbor);
+    } while (start[0] !== topLeftTile[0] || start[1] !== topLeftTile[1]);
+
+    // const top = arr.slice(0, arr.length / 2);
+    // const bottom = arr.slice(arr.length / 2).reverse();
+
+    fillRanges1()
+
+    // for (const [key, value] of ranges) {
+    //     const result = []
+    //     for (const element of value) {
+    //         if (result.length === 0) {
+    //             result.push(element);
+    //             continue;
+    //         }
+    //
+    //
+    //         if (element[0] - 1 === result[result.length - 1][1]) {
+    //             result[result.length - 1] = [result[result.length - 1][0], element[1]]
+    //         }
+    //     }
+    //
+    //     ranges.set(key, result)
+    // }
+}
+
+function getResult(input = getExampleInput()) {
+    const list = input.split('\n').map((x) => x.split(',').map(Number));
+    const rectangles = new Map();
+
+    fillNeighbors(list)
+    fillRanges(list)
+
+    for (const key1 in list) {
+        const A = list[key1];
+        const [x1, y1] = A;
+
+        for (const key2 in list) {
+            const B = list[key2];
+            const [x2, y2] = B;
+
+            if (x1 === x2 || y1 === y2) {
+                continue
+            }
+
+            const str = `${A.join(',')}-${B.join(',')}`;
+            const str1 = `${B.join(',')}-${A.join(',')}`;
+
+            let isEveryInRange = true;
+
+            const minY = Math.min(y1, y2);
+            const maxY = Math.max(y1, y2);
+
+            for (let i = minY; i <= maxY; i++) {
+                const rangeData = ranges.get(i);
+                if (!rangeData) {
+                    isEveryInRange = false;
+                    break;
+                }
+                const [start, end] = rangeData;
+
+                if (!(start <= x1 && x1 <= end && start <= x2 && x2 <= end)) {
+                    isEveryInRange = false;
+                    break;
+                }
+            }
+
+            if (!isEveryInRange) {
+                continue
+            }
+
+            if (rectangles.has(str) || rectangles.has(str1)) {
+                continue;
+            }
+
+            rectangles.set(str, calcArea(A, B))
+        }
+    }
+
+    return Math.max(...rectangles.values())
+}
+
+const result = getResult(getInput())
+
+console.log(result)
+
+function getExampleInput1() {
+    return `7,1
+11,7
+11,1
+9,7
+9,5
+10,5
+10,4
+8,4
+8,8
+1,8
+1,3
+7,3`
+}
+
+function getExampleInput() {
+    return `7,1
+11,1
+11,7
+9,7
+9,5
+2,5
+2,3
+7,3`
+}
+
+function getInput() {
+    return `98026,50027
+98026,51253
+98365,51253
+98365,52482
+98403,52482
+98403,53637
+97409,53637
+97409,54895
+97872,54895
+97872,56084
+97561,56084
+97561,57312
+97555,57312
+97555,58535
+97467,58535
+97467,59648
+96817,59648
+96817,60876
+96748,60876
+96748,61950
+96046,61950
+96046,63257
+96232,63257
+96232,64484
+96072,64484
+96072,65525
+95336,65525
+95336,66763
+95183,66763
+95183,67826
+94554,67826
+94554,68859
+93879,68859
+93879,70016
+93498,70016
+93498,71138
+93030,71138
+93030,72370
+92767,72370
+92767,73556
+92384,73556
+92384,74475
+91524,74475
+91524,75412
+90719,75412
+90719,76223
+89739,76223
+89739,77350
+89247,77350
+89247,78270
+88453,78270
+88453,79268
+87767,79268
+87767,80557
+87432,80557
+87432,81020
+86092,81020
+86092,82200
+85599,82200
+85599,83322
+85015,83322
+85015,83942
+83903,83942
+83903,85123
+83349,85123
+83349,85282
+81840,85282
+81840,86670
+81444,86670
+81444,87034
+80162,87034
+80162,88228
+79556,88228
+79556,88483
+78225,88483
+78225,89709
+77605,89709
+77605,89775
+76181,89775
+76181,90813
+75407,90813
+75407,91095
+74160,91095
+74160,91983
+73271,91983
+73271,92633
+72239,92633
+72239,92763
+70946,92763
+70946,93977
+70176,93977
+70176,94375
+69013,94375
+69013,94971
+67934,94971
+67934,95187
+66706,95187
+66706,95210
+65424,95210
+65424,95831
+64350,95831
+64350,95872
+63097,95872
+63097,96281
+61955,96281
+61955,96931
+60862,96931
+60862,96789
+59587,96789
+59587,97666
+58515,97666
+58515,97328
+57222,97328
+57222,97547
+56028,97547
+56028,97495
+54802,97495
+54802,98146
+53638,98146
+53638,98203
+52417,98203
+52417,97552
+51177,97552
+51177,98186
+49972,98186
+49972,98008
+48756,98008
+48756,97584
+47559,97584
+47559,97837
+46329,97837
+46329,97738
+45117,97738
+45117,97374
+43938,97374
+43938,97128
+42752,97128
+42752,97602
+41440,97602
+41440,97498
+40210,97498
+40210,96673
+39141,96673
+39141,96852
+37840,96852
+37840,96487
+36669,96487
+36669,95864
+35581,95864
+35581,95852
+34297,95852
+34297,94765
+33391,94765
+33391,94491
+32198,94491
+32198,93698
+31217,93698
+31217,93860
+29816,93860
+29816,93190
+28783,93190
+28783,92866
+27577,92866
+27577,92007
+26652,92007
+26652,90944
+25865,90944
+25865,90955
+24439,90955
+24439,90151
+23504,90151
+23504,89123
+22735,89123
+22735,88454
+21728,88454
+21728,87576
+20879,87576
+20879,87301
+19549,87301
+19549,86675
+18478,86675
+18478,85344
+18031,85344
+18031,84852
+16832,84852
+16832,83805
+16155,83805
+16155,82982
+15262,82982
+15262,82389
+14108,82389
+14108,81552
+13203,81552
+13203,80251
+12856,80251
+12856,79075
+12392,79075
+12392,78444
+11217,78444
+11217,77176
+10906,77176
+10906,76628
+9545,76628
+9545,75215
+9493,75215
+9493,74353
+8575,74353
+8575,73378
+7822,73378
+7822,72230
+7382,72230
+7382,71271
+6572,71271
+6572,70075
+6242,70075
+6242,68791
+6141,68791
+6141,67703
+5606,67703
+5606,66605
+5086,66605
+5086,65528
+4484,65528
+4484,64409
+3981,64409
+3981,63291
+3449,63291
+3449,62077
+3246,62077
+3246,60872
+3026,60872
+3026,59726
+2531,59726
+2531,58459
+2646,58459
+2646,57232
+2611,57232
+2611,56068
+2137,56068
+2137,54782
+2704,54782
+2704,53581
+2618,53581
+2618,52398
+2158,52398
+2158,51184
+2171,51184
+2171,50025
+94870,50025
+94870,48753
+1878,48753
+1878,47556
+2359,47556
+2359,46326
+2118,46326
+2118,45124
+2329,45124
+2329,43949
+2710,43949
+2710,42653
+2227,42653
+2227,41467
+2549,41467
+2549,40246
+2673,40246
+2673,39173
+3466,39173
+3466,37914
+3433,37914
+3433,36758
+3822,36758
+3822,35682
+4457,35682
+4457,34395
+4433,34395
+4433,33260
+4880,33260
+4880,32348
+5884,32348
+5884,31225
+6319,31225
+6319,30039
+6622,30039
+6622,28616
+6469,28616
+6469,27616
+7207,27616
+7207,26739
+8148,26739
+8148,25861
+9047,25861
+9047,24603
+9307,24603
+9307,23624
+10029,23624
+10029,22581
+10654,22581
+10654,21826
+11678,21826
+11678,20461
+11883,20461
+11883,19550
+12700,19550
+12700,18903
+13819,18903
+13819,17793
+14393,17793
+14393,16787
+15099,16787
+15099,16084
+16123,16084
+16123,15160
+16920,15160
+16920,14282
+17767,14282
+17767,13625
+18809,13625
+18809,12884
+19771,12884
+19771,12282
+20839,12282
+20839,11419
+21703,11419
+21703,10452
+22507,10452
+22507,10235
+23825,10235
+23825,9407
+24730,9407
+24730,8800
+25778,8800
+25778,8133
+26793,8133
+26793,7776
+27974,7776
+27974,7287
+29078,7287
+29078,6249
+29928,6249
+29928,5600
+30976,5600
+30976,5413
+32219,5413
+32219,4555
+33198,4555
+33198,4770
+34568,4770
+34568,4369
+35711,4369
+35711,3989
+36863,3989
+36863,3755
+38054,3755
+38054,3424
+39219,3424
+39219,2942
+40357,2942
+40357,2365
+41490,2365
+41490,2857
+42805,2857
+42805,2747
+44009,2747
+44009,1903
+45136,1903
+45136,1765
+46354,1765
+46354,2387
+47612,2387
+47612,2102
+48813,2102
+48813,2253
+50027,2253
+50027,2110
+51240,2110
+51240,2144
+52454,2144
+52454,1679
+53707,1679
+53707,2683
+54838,2683
+54838,2329
+56098,2329
+56098,2322
+57331,2322
+57331,3242
+58407,3242
+58407,3387
+59606,3387
+59606,3052
+60922,3052
+60922,3312
+62116,3312
+62116,4016
+63185,4016
+63185,4491
+64306,4491
+64306,4385
+65620,4385
+65620,5306
+66581,5306
+66581,5285
+67890,5285
+67890,5972
+68923,5972
+68923,6552
+69992,6552
+69992,6718
+71260,6718
+71260,7320
+72324,7320
+72324,8457
+73088,8457
+73088,8855
+74251,8855
+74251,9522
+75261,9522
+75261,9598
+76659,9598
+76659,10296
+77667,10296
+77667,10969
+78695,10969
+78695,12105
+79367,12105
+79367,12462
+80643,12462
+80643,13392
+81463,13392
+81463,14182
+82396,14182
+82396,15234
+83084,15234
+83084,15900
+84138,15900
+84138,16845
+84918,16845
+84918,17796
+85685,17796
+85685,18498
+86737,18498
+86737,19472
+87482,19472
+87482,20670
+87934,20670
+87934,21884
+88333,21884
+88333,22737
+89216,22737
+89216,23483
+90284,23483
+90284,24785
+90503,24785
+90503,25470
+91723,25470
+91723,26874
+91720,26874
+91720,27836
+92489,27836
+92489,28712
+93460,28712
+93460,29889
+93834,29889
+93834,31170
+93948,31170
+93948,32123
+94825,32123
+94825,33261
+95273,33261
+95273,34507
+95409,34507
+95409,35526
+96222,35526
+96222,36695
+96597,36695
+96597,37909
+96807,37909
+96807,39280
+96312,39280
+96312,40295
+97361,40295
+97361,41538
+97366,41538
+97366,42722
+97687,42722
+97687,43920
+97951,43920
+97951,45195
+97510,45195
+97510,46348
+98307,46348
+98307,47579
+98280,47579
+98280,48805
+98239,48805
+98239,50027`
+}
+
